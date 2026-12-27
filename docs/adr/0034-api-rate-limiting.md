@@ -1,6 +1,6 @@
 # 0034 - General API rate limiting: bucket4j in-memory, mixed IP/user keying, tiered thresholds
 
-- Status: Accepted
+- Status: Accepted (client IP lookup superseded by [ADR 0052](./0052-trusted-client-ip-header.md))
 - Date: 2026-07-30
 
 ## Context
