@@ -105,6 +105,7 @@ Order matters: database first (the app connects to it on startup), then EC2, the
 2. **Origins** tab → select the origin → **Edit** → set **Origin domain** to the new Elastic IP DNS name from step 2. Type/paste it; don't pick from the dropdown (that's how the original cutover ended up pointing at a stale address). Keep HTTP only, port 8080.
 3. Save, wait for the distribution's "Last modified" to finish deploying.
 4. `curl https://api.toptrader.dev/actuator/health` → `200 {"status":"UP"}`.
+5. Give the app each visitor's real IP ([ADR 0052](../adr/0052-trusted-client-ip-header.md)). Without this, every visitor behind the same CloudFront server shares one rate limit. *Not tried yet:* add a CloudFront Function on viewer request that sets a header such as `X-Viewer-IP` from `event.viewer.ip`, overwriting whatever the visitor sent, and check that the origin request policy forwards it. Then set `TOPTRADER_CLIENT_IP_HEADER=X-Viewer-IP` on the server and restart the app. Don't use `CloudFront-Viewer-Address` directly: it includes the port, which changes with every connection.
 
 ### 6. Point CI/CD at the new server and re-enable deploys
 

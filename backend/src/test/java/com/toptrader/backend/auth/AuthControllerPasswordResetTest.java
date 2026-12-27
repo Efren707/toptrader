@@ -39,7 +39,7 @@ class AuthControllerPasswordResetTest {
     mockMvc
         .perform(
             post("/auth/forgot-password")
-                .header("X-Forwarded-For", "203.0.113.31")
+                .remoteAddress("203.0.113.31")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(forgotPasswordRequestBody("alice@example.com")))
         .andExpect(status().isNoContent());
@@ -52,7 +52,7 @@ class AuthControllerPasswordResetTest {
     mockMvc
         .perform(
             post("/auth/forgot-password")
-                .header("X-Forwarded-For", "203.0.113.32")
+                .remoteAddress("203.0.113.32")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(forgotPasswordRequestBody("nobody@example.com")))
         .andExpect(status().isNoContent());
@@ -65,7 +65,7 @@ class AuthControllerPasswordResetTest {
     mockMvc
         .perform(
             post("/auth/forgot-password")
-                .header("X-Forwarded-For", "203.0.113.33")
+                .remoteAddress("203.0.113.33")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(forgotPasswordRequestBody("not-an-email")))
         .andExpect(status().isBadRequest())
@@ -81,7 +81,7 @@ class AuthControllerPasswordResetTest {
     mockMvc
         .perform(
             post("/auth/reset-password")
-                .header("X-Forwarded-For", "203.0.113.34")
+                .remoteAddress("203.0.113.34")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(resetPasswordRequestBody(rawToken, "newPassword123")))
         .andExpect(status().isNoContent());
@@ -99,7 +99,7 @@ class AuthControllerPasswordResetTest {
     mockMvc
         .perform(
             post("/auth/reset-password")
-                .header("X-Forwarded-For", "203.0.113.35")
+                .remoteAddress("203.0.113.35")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(resetPasswordRequestBody("unknown-token", "newPassword123")))
         .andExpect(status().isBadRequest())
@@ -116,7 +116,7 @@ class AuthControllerPasswordResetTest {
     mockMvc
         .perform(
             post("/auth/reset-password")
-                .header("X-Forwarded-For", "203.0.113.36")
+                .remoteAddress("203.0.113.36")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(resetPasswordRequestBody(rawToken, "newPassword123")))
         .andExpect(status().isBadRequest());
@@ -138,7 +138,7 @@ class AuthControllerPasswordResetTest {
     mockMvc
         .perform(
             post("/auth/reset-password")
-                .header("X-Forwarded-For", "203.0.113.37")
+                .remoteAddress("203.0.113.37")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(resetPasswordRequestBody(rawToken, "newPassword123")))
         .andExpect(status().isBadRequest());
@@ -156,7 +156,7 @@ class AuthControllerPasswordResetTest {
     mockMvc
         .perform(
             post("/auth/reset-password")
-                .header("X-Forwarded-For", "203.0.113.38")
+                .remoteAddress("203.0.113.38")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(resetPasswordRequestBody(rawToken, "short")))
         .andExpect(status().isBadRequest())

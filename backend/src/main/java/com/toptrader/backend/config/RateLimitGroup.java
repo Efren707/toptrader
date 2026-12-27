@@ -4,13 +4,13 @@ import com.toptrader.backend.user.UserPrincipal;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Duration;
 import java.util.List;
-import java.util.function.Function;
+import java.util.function.BiFunction;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
-/** Rate-limit groups, matchers, key strategy, and thresholds per ADR 0034. */
+/** Rate-limit groups, matchers, key strategy, and thresholds per ADR 0034 and ADR 0052. */
 public enum RateLimitGroup {
   REGISTER(
       List.of(PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/auth/register")),
@@ -60,13 +60,13 @@ public enum RateLimitGroup {
       Duration.ofMinutes(1));
 
   private final List<PathPatternRequestMatcher> matchers;
-  private final Function<HttpServletRequest, String> keyExtractor;
+  private final BiFunction<HttpServletRequest, ClientIpResolver, String> keyExtractor;
   private final long capacity;
   private final Duration refillDuration;
 
   RateLimitGroup(
       List<PathPatternRequestMatcher> matchers,
-      Function<HttpServletRequest, String> keyExtractor,
+      BiFunction<HttpServletRequest, ClientIpResolver, String> keyExtractor,
       long capacity,
       Duration refillDuration) {
     this.matchers = matchers;
@@ -79,8 +79,8 @@ public enum RateLimitGroup {
     return matchers.stream().anyMatch(matcher -> matcher.matches(request));
   }
 
-  public String extractKey(HttpServletRequest request) {
-    return keyExtractor.apply(request);
+  public String extractKey(HttpServletRequest request, ClientIpResolver clientIpResolver) {
+    return keyExtractor.apply(request, clientIpResolver);
   }
 
   public long getCapacity() {
@@ -91,12 +91,8 @@ public enum RateLimitGroup {
     return refillDuration;
   }
 
-  private static String clientIp(HttpServletRequest request) {
-    String forwardedFor = request.getHeader("X-Forwarded-For");
-    if (forwardedFor == null || forwardedFor.isBlank()) {
-      return request.getRemoteAddr();
-    }
-    return forwardedFor.split(",")[0].trim();
+  private static String clientIp(HttpServletRequest request, ClientIpResolver clientIpResolver) {
+    return clientIpResolver.resolve(request);
   }
 
   // Only safe to call once Spring Security's authentication filters have run and populated the
@@ -104,7 +100,8 @@ public enum RateLimitGroup {
   // Returns null for anonymous/non-UserPrincipal requests (this filter runs before the
   // authorization check, so an unauthenticated request reaching here is expected, not an error -
   // it gets rejected downstream instead of rate-limited).
-  private static String authenticatedUserId(HttpServletRequest request) {
+  private static String authenticatedUserId(
+      HttpServletRequest request, ClientIpResolver clientIpResolver) {
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
     if (authentication == null
         || !(authentication.getPrincipal() instanceof UserPrincipal principal)) {

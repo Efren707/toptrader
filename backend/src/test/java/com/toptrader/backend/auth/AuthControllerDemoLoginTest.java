@@ -37,7 +37,7 @@ class AuthControllerDemoLoginTest {
   void demoLogin_withSeededDemoUser_returns200AndEstablishesSession() throws Exception {
     MvcResult result =
         mockMvc
-            .perform(post("/auth/demo-login").header("X-Forwarded-For", "203.0.113.30"))
+            .perform(post("/auth/demo-login").remoteAddress("203.0.113.30"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.email").value(DEMO_EMAIL))
             .andExpect(jsonPath("$.isDemo").value(true))
@@ -63,7 +63,7 @@ class AuthControllerDemoLoginTest {
     jdbcTemplate.update("DELETE FROM users WHERE email = ?", DEMO_EMAIL);
 
     mockMvc
-        .perform(post("/auth/demo-login").header("X-Forwarded-For", "203.0.113.31"))
+        .perform(post("/auth/demo-login").remoteAddress("203.0.113.31"))
         .andExpect(status().isInternalServerError())
         .andExpect(jsonPath("$.detail").value("Demo user not found"));
   }
@@ -74,7 +74,7 @@ class AuthControllerDemoLoginTest {
     // RateLimitFilterTest, this is only checking LoginService's lockout tracking isn't touched.
     for (int i = 0; i < 3; i++) {
       mockMvc
-          .perform(post("/auth/demo-login").header("X-Forwarded-For", "203.0.113.32"))
+          .perform(post("/auth/demo-login").remoteAddress("203.0.113.32"))
           .andExpect(status().isOk());
     }
 

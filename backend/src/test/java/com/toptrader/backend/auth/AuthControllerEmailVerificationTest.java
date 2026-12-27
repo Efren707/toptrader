@@ -42,7 +42,7 @@ class AuthControllerEmailVerificationTest {
     mockMvc
         .perform(
             post("/auth/verify-email")
-                .header("X-Forwarded-For", "203.0.113.101")
+                .remoteAddress("203.0.113.101")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(verifyEmailRequestBody(rawToken)))
         .andExpect(status().isNoContent());
@@ -60,7 +60,7 @@ class AuthControllerEmailVerificationTest {
     mockMvc
         .perform(
             post("/auth/verify-email")
-                .header("X-Forwarded-For", "203.0.113.102")
+                .remoteAddress("203.0.113.102")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(verifyEmailRequestBody("unknown-token")))
         .andExpect(status().isBadRequest())
@@ -76,7 +76,7 @@ class AuthControllerEmailVerificationTest {
     mockMvc
         .perform(
             post("/auth/verify-email")
-                .header("X-Forwarded-For", "203.0.113.103")
+                .remoteAddress("203.0.113.103")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(verifyEmailRequestBody(rawToken)))
         .andExpect(status().isBadRequest());
@@ -97,7 +97,7 @@ class AuthControllerEmailVerificationTest {
     mockMvc
         .perform(
             post("/auth/verify-email")
-                .header("X-Forwarded-For", "203.0.113.104")
+                .remoteAddress("203.0.113.104")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(verifyEmailRequestBody(rawToken)))
         .andExpect(status().isBadRequest());
@@ -111,7 +111,7 @@ class AuthControllerEmailVerificationTest {
     mockMvc
         .perform(
             post("/auth/verify-email")
-                .header("X-Forwarded-For", "203.0.113.105")
+                .remoteAddress("203.0.113.105")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(verifyEmailRequestBody("")))
         .andExpect(status().isBadRequest())
@@ -126,7 +126,7 @@ class AuthControllerEmailVerificationTest {
     mockMvc
         .perform(
             post("/auth/resend-verification")
-                .header("X-Forwarded-For", "203.0.113.106")
+                .remoteAddress("203.0.113.106")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(resendVerificationRequestBody("dave@example.com")))
         .andExpect(status().isNoContent());
@@ -139,7 +139,7 @@ class AuthControllerEmailVerificationTest {
     mockMvc
         .perform(
             post("/auth/resend-verification")
-                .header("X-Forwarded-For", "203.0.113.107")
+                .remoteAddress("203.0.113.107")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(resendVerificationRequestBody("nobody@example.com")))
         .andExpect(status().isNoContent());
@@ -156,7 +156,7 @@ class AuthControllerEmailVerificationTest {
     mockMvc
         .perform(
             post("/auth/resend-verification")
-                .header("X-Forwarded-For", "203.0.113.108")
+                .remoteAddress("203.0.113.108")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(resendVerificationRequestBody("erin@example.com")))
         .andExpect(status().isNoContent());
@@ -172,7 +172,7 @@ class AuthControllerEmailVerificationTest {
     mockMvc
         .perform(
             post("/auth/resend-verification")
-                .header("X-Forwarded-For", "203.0.113.109")
+                .remoteAddress("203.0.113.109")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(resendVerificationRequestBody("frank@example.com")))
         .andExpect(status().isNoContent());
@@ -188,7 +188,7 @@ class AuthControllerEmailVerificationTest {
     mockMvc
         .perform(
             post("/auth/resend-verification")
-                .header("X-Forwarded-For", "203.0.113.110")
+                .remoteAddress("203.0.113.110")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(resendVerificationRequestBody("not-an-email")))
         .andExpect(status().isBadRequest())
