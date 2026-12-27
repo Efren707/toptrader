@@ -32,6 +32,11 @@ public final class RateLimitFilter extends OncePerRequestFilter {
                   Duration.ofHours(2)))
           .build();
   private final ObjectMapper objectMapper = new ObjectMapper();
+  private final ClientIpResolver clientIpResolver;
+
+  public RateLimitFilter(ClientIpResolver clientIpResolver) {
+    this.clientIpResolver = clientIpResolver;
+  }
 
   @Override
   protected void doFilterInternal(
@@ -43,7 +48,7 @@ public final class RateLimitFilter extends OncePerRequestFilter {
       return;
     }
 
-    String extractedKey = group.extractKey(request);
+    String extractedKey = group.extractKey(request, clientIpResolver);
     if (extractedKey == null) {
       chain.doFilter(request, response);
       return;

@@ -46,7 +46,7 @@ class RateLimitFilterTest {
       mockMvc
           .perform(
               post("/auth/register")
-                  .header("X-Forwarded-For", sourceIp)
+                  .remoteAddress(sourceIp)
                   .contentType(MediaType.APPLICATION_JSON)
                   .content(registerRequestBody("short")))
           .andExpect(status().isBadRequest());
@@ -55,12 +55,35 @@ class RateLimitFilterTest {
     mockMvc
         .perform(
             post("/auth/register")
-                .header("X-Forwarded-For", sourceIp)
+                .remoteAddress(sourceIp)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(registerRequestBody("short")))
         .andExpect(status().isTooManyRequests())
         .andExpect(header().exists(HttpHeaders.RETRY_AFTER))
         .andExpect(jsonPath("$.detail").value("Rate limit exceeded. Try again later."));
+  }
+
+  @Test
+  void register_changingForwardedForHeader_doesNotAvoidLimit() throws Exception {
+    for (int i = 0; i < 5; i++) {
+      mockMvc
+          .perform(
+              post("/auth/register")
+                  .remoteAddress("203.0.113.11")
+                  .header("X-Forwarded-For", "198.51.100." + i)
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(registerRequestBody("short")))
+          .andExpect(status().isBadRequest());
+    }
+
+    mockMvc
+        .perform(
+            post("/auth/register")
+                .remoteAddress("203.0.113.11")
+                .header("X-Forwarded-For", "198.51.100.99")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(registerRequestBody("short")))
+        .andExpect(status().isTooManyRequests());
   }
 
   @Test

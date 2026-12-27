@@ -31,7 +31,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  * Auth mechanism, password hashing, CORS, and CSRF posture per ADR 0004 and ADR 0007. CSRF
  * exemption for /auth/register and /auth/login per ADR 0022, for /auth/forgot-password and
  * /auth/reset-password per ADR 0036, and for /auth/verify-email and /auth/resend-verification per
- * ADR 0037. Rate limiting per ADR 0034.
+ * ADR 0037. Rate limiting per ADR 0034 and ADR 0052.
  */
 @Configuration
 @EnableWebSecurity
@@ -53,7 +53,8 @@ public class SecurityConfig {
   }
 
   @Bean
-  public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+  public SecurityFilterChain securityFilterChain(
+      HttpSecurity http, ClientIpResolver clientIpResolver) throws Exception {
     http.csrf(
             csrf ->
                 csrf.spa()
@@ -84,7 +85,7 @@ public class SecurityConfig {
                     .anyRequest()
                     .authenticated())
         .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
-        .addFilterAfter(new RateLimitFilter(), CsrfCookieFilter.class)
+        .addFilterAfter(new RateLimitFilter(clientIpResolver), CsrfCookieFilter.class)
         .formLogin(AbstractHttpConfigurer::disable)
         .httpBasic(AbstractHttpConfigurer::disable)
         .sessionManagement(
